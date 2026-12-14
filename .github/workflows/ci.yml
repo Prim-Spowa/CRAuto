@@ -71,3 +71,37 @@ jobs:
           done
           cat dev.log worker.log
           exit 1
+  lancement-windows:
+    # Même démarrage sous Windows, sans Docker : la base est le PostgreSQL déjà présent sur la machine de CI.
+    runs-on: windows-latest
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/postgres
+      DB_USER: postgres
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Démarrer PostgreSQL
+        shell: pwsh
+        run: |
+          $svc = Get-Service postgresql* | Select-Object -First 1
+          Set-Service $svc.Name -StartupType Manual
+          Start-Service $svc.Name
+      - run: npm ci
+      - name: Démarrer l'interface et l'API
+        shell: bash
+        run: |
+          npm run dev > dev.log 2>&1 &
+          npm run worker > worker.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fsS http://localhost:4202/api/clients && exit 0
+            sleep 5
+          done
+          cat dev.log worker.log
+          exit 1

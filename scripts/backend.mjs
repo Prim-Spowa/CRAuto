@@ -11,13 +11,24 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 // Sans réglage : le dossier qui contient CRAuto, donc les dépôts clonés à côté.
 const reposRoot = process.env.REPOS_ROOT?.trim() || dirname(root);
 
-if (spawnSync('mvn -v', { shell: true, stdio: 'ignore' }).status !== 0) {
-  console.error('CRAuto : Maven est introuvable. Installe un JDK 21 et Maven, ajoute-les au PATH, puis relance RepoLaunch.');
+// Maven est fourni par le wrapper du projet : seul un JDK 21 (ou plus) doit être installé.
+const javaHome = process.env.JAVA_HOME?.trim();
+const java = javaHome ? `"${join(javaHome, 'bin', 'java')}"` : 'java';
+const probe = spawnSync(`${java} -version`, { shell: true, encoding: 'utf8' });
+const major = Number(/version "(\d+)/.exec(probe.stderr ?? '')?.[1] ?? 0);
+if (major < 21) {
+  console.error(
+    `CRAuto : il faut un JDK 21 ou plus (${major ? `version ${major} trouvée` : 'aucun Java trouvé'}${javaHome ? `, JAVA_HOME=${javaHome}` : ''}).\n` +
+      'Installe-le avec : winget install --id EclipseAdoptium.Temurin.21.JDK -e\n' +
+      'Puis ferme complètement RepoLaunch, rouvre-le et relance.',
+  );
   process.exit(1);
 }
 
+const mvnw = join(root, 'backend', process.platform === 'win32' ? 'mvnw.cmd' : 'mvnw');
+
 console.log(`CRAuto : dépôts Git lus sous ${reposRoot}`);
-const api = spawn('mvn -B spring-boot:run', {
+const api = spawn(`"${mvnw}" -B spring-boot:run`, {
   cwd: join(root, 'backend'),
   env: { ...process.env, REPOS_ROOT: reposRoot },
   shell: true,

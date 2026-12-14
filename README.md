@@ -46,7 +46,8 @@ Java 21, Maven 3.9+, Node.js 22+, Docker (pour PostgreSQL).
 
 ### Avec RepoLaunch
 
-Il faut un **JDK 21** et **Maven** dans le PATH (RepoLaunch ne les installe pas), en plus de Node.js et Docker.
+Il faut un **JDK 21** ou plus (`winget install --id EclipseAdoptium.Temurin.21.JDK -e`), en plus de Node.js et Docker.
+Maven n'est pas à installer : le wrapper du projet (`backend/mvnw`) le télécharge au premier lancement.
 Clique sur « Lancer » : RepoLaunch démarre la base, installe le front, puis lance `dev` (interface) et `worker` (API).
 L'interface s'ouvre sur http://localhost:4202. L'API peut mettre un peu plus de temps à répondre au premier lancement.
 
