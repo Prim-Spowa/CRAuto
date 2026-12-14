@@ -10,5 +10,11 @@ services:
       - "127.0.0.1:5434:5432"
     volumes:
       - crauto-data:/var/lib/postgresql/data
+    # `docker compose up --wait` attend que la base accepte les connexions.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crauto -d crauto"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 volumes:
   crauto-data:

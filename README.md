@@ -44,6 +44,16 @@ Java 21, Maven 3.9+, Node.js 22+, Docker (pour PostgreSQL).
 
 ## Installation et lancement
 
+### Avec RepoLaunch
+
+Il faut un **JDK 21** et **Maven** dans le PATH (RepoLaunch ne les installe pas), en plus de Node.js et Docker.
+Clique sur « Lancer » : RepoLaunch démarre la base, installe le front, puis lance `dev` (interface) et `worker` (API).
+L'interface s'ouvre sur http://localhost:4202. L'API peut mettre un peu plus de temps à répondre au premier lancement.
+
+L'API lit les dépôts Git situés sous le dossier qui contient CRAuto. Pour en choisir un autre, renseigne `REPOS_ROOT` dans `.env`.
+
+### À la main
+
 ```bash
 git clone https://github.com/Prim-Spowa/CRAuto.git
 cd CRAuto

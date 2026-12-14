@@ -46,3 +46,28 @@ jobs:
       - name: Test de bout en bout Cypress
         run: npm run e2e
         working-directory: frontend
+  lancement:
+    # Rejoue ce que fait RepoLaunch : base, installation depuis la racine, puis `dev` et `worker`.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: docker compose up -d --wait
+      - run: npm ci
+      - name: Démarrer l'interface et l'API
+        run: |
+          npm run dev > dev.log 2>&1 &
+          npm run worker > worker.log 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fsS http://localhost:4202/api/clients && exit 0
+            sleep 5
+          done
+          cat dev.log worker.log
+          exit 1
