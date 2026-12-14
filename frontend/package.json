@@ -1,0 +1,33 @@
+{
+  "name": "crauto-front",
+  "version": "0.1.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --port 4202 --proxy-config proxy.conf.json",
+    "build": "ng build",
+    "test": "ng test",
+    "cy:run": "cypress run",
+    "e2e": "start-server-and-test start http://localhost:4202 cy:run"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "cypress": "^16.5.1",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "start-server-and-test": "^2.0.0",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

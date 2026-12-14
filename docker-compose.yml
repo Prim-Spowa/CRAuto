@@ -1,0 +1,14 @@
+# Base PostgreSQL locale pour le développement.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: crauto
+      POSTGRES_USER: crauto
+      POSTGRES_PASSWORD: crauto
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - crauto-data:/var/lib/postgresql/data
+volumes:
+  crauto-data:

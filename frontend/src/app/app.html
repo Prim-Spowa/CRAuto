@@ -1,0 +1,96 @@
+<header>
+  <img src="logo.svg" alt="" width="36" height="36" />
+  <h1>CRAuto</h1>
+  <span>Compte rendu d'activité à partir de Git</span>
+</header>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<main>
+  <nav aria-label="Clients">
+    @for (client of clients(); track client.id) {
+      <button type="button" class="client" [class.active]="client.id === selected()?.id" (click)="select(client)">{{ client.name }}</button>
+    }
+    <button type="button" data-cy="new-client" (click)="newClient()">+ Nouveau client</button>
+  </nav>
+
+  <section>
+    @if (editing()) {
+      <form (ngSubmit)="saveClient()">
+        <label>Nom du client <input name="name" [(ngModel)]="form.name" required maxlength="120" /></label>
+        <label>Vos adresses d'auteur Git (séparées par des virgules) <input name="emails" [(ngModel)]="form.authorEmails" required /></label>
+        <label>Format des tickets (expression régulière, facultatif) <input name="pattern" [(ngModel)]="form.ticketPattern" placeholder="[A-Z]+-\d+|#\d+" /></label>
+        <label>Dépôts Git, un chemin par ligne <textarea name="paths" [(ngModel)]="form.paths" rows="4" required></textarea></label>
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="busy()">Enregistrer</button>
+          @if (selected()) {
+            <button type="button" (click)="editing.set(false)">Annuler</button>
+          }
+        </div>
+      </form>
+    } @else if (selected(); as client) {
+      <div class="actions">
+        <label class="inline">Mois <input type="month" data-cy="month" [(ngModel)]="month" (ngModelChange)="loadReport()" /></label>
+        <button type="button" class="primary" data-cy="generate" [disabled]="busy() || report()?.status === 'VALIDATED'" (click)="generate()">
+          {{ report() ? 'Régénérer depuis Git' : 'Générer le brouillon' }}
+        </button>
+        <button type="button" (click)="editClient(client)">Modifier le client</button>
+        <button type="button" (click)="deleteClient(client)">Supprimer</button>
+      </div>
+
+      @if (report(); as r) {
+        @if (conflictList(r).length) {
+          <div class="warning" role="status">
+            Jours comptés plus d'une fois, tous clients confondus :
+            @for (c of conflictList(r); track c.date) {
+              <strong>{{ c.date }} ({{ c.days }} j)</strong>
+            }
+          </div>
+        }
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Ticket</th><th>Activité</th><th>Jours</th><th><span class="sr">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (line of r.lines; track line.id) {
+              <tr>
+                <td><input type="date" [(ngModel)]="line.date" [disabled]="r.status === 'VALIDATED'" aria-label="Date" /></td>
+                <td><input class="ticket" [(ngModel)]="line.ticket" [disabled]="r.status === 'VALIDATED'" aria-label="Ticket" /></td>
+                <td><textarea rows="2" [(ngModel)]="line.description" [disabled]="r.status === 'VALIDATED'" aria-label="Activité"></textarea></td>
+                <td><input type="number" class="days" min="0.01" max="1" step="0.01" [(ngModel)]="line.days" [disabled]="r.status === 'VALIDATED'" aria-label="Jours" /></td>
+                <td>
+                  @if (r.status === 'DRAFT') {
+                    <button type="button" (click)="saveLine(line)">Enregistrer</button>
+                    <button type="button" (click)="deleteLine(line)">Retirer</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5">Aucun commit trouvé pour ce mois. Vérifiez les adresses d'auteur et les dépôts.</td></tr>
+            }
+            @if (r.status === 'DRAFT') {
+              <tr class="add">
+                <td><input type="date" [(ngModel)]="newLine.date" aria-label="Date de la nouvelle ligne" /></td>
+                <td><input class="ticket" [(ngModel)]="newLine.ticket" aria-label="Ticket de la nouvelle ligne" /></td>
+                <td><textarea rows="2" [(ngModel)]="newLine.description" placeholder="Réunion, analyse…" aria-label="Activité de la nouvelle ligne"></textarea></td>
+                <td><input type="number" class="days" min="0.01" max="1" step="0.01" [(ngModel)]="newLine.days" aria-label="Jours de la nouvelle ligne" /></td>
+                <td><button type="button" (click)="addLine()" [disabled]="!newLine.description.trim()">Ajouter</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="actions">
+          <strong data-cy="total">Total : {{ r.total }} jour(s)</strong>
+          @if (r.status === 'DRAFT') {
+            <button type="button" class="primary" data-cy="validate" (click)="setStatus('VALIDATED')">Valider</button>
+          } @else {
+            <a class="button primary" data-cy="pdf" [href]="'/api/reports/' + r.id + '/pdf'">Exporter en PDF</a>
+            <button type="button" (click)="setStatus('DRAFT')">Repasser en brouillon</button>
+          }
+        </div>
+      }
+    }
+  </section>
+</main>

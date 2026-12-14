@@ -1,0 +1,21 @@
+server:
+  # Écoute uniquement sur la machine locale : l'application n'a pas d'authentification.
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: ${PORT:8082}
+spring:
+  application:
+    name: crauto
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/crauto}
+    username: ${DB_USER:crauto}
+    password: ${DB_PASSWORD:crauto}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+crauto:
+  # Seuls les dépôts situés sous ce dossier peuvent être lus.
+  repos-root: ${REPOS_ROOT:${user.home}}
+  zone: ${CRAUTO_ZONE:Europe/Paris}
